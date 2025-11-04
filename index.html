@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্যবসা খরচ ক্যালকুলেটর - কেস স্টাডি #১ মডেল</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for Inter font and mobile responsiveness */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .card {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        input[type="number"], select {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 0.5rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-2xl bg-white card rounded-xl p-6 sm:p-10">
+        <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-6 border-b-2 pb-3">ব্যবসা খরচ ক্যালকুলেটর (কেস স্টাডি #১ মডেল)</h1>
+        <p class="text-sm text-center text-gray-500 mb-8">পাইকারি মূল্য দিন, স্বয়ংক্রিয়ভাবে বিক্রয় মূল্য এবং লাভ গণনা করুন।</p>
+
+        <!-- Input Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Wholesale Price -->
+            <div>
+                <label for="wholesalePrice" class="block text-sm font-medium text-gray-700 mb-1">১. পাইকারি মূল্য (৳)</label>
+                <input type="number" id="wholesalePrice" placeholder="যেমন: 450" required min="1" class="text-lg">
+            </div>
+
+            <!-- Desired Profit Margin % -->
+            <div>
+                <label for="targetProfit" class="block text-sm font-medium text-gray-700 mb-1">২. টার্গেট লাভের মার্জিন (%)</label>
+                <select id="targetProfit" class="text-lg">
+                    <option value="15">15% (কম ঝুঁকি)</option>
+                    <option value="20" selected>20% (গড় লাভ)</option>
+                    <option value="25">25% (ভালো লাভ)</option>
+                    <option value="30">30% (উচ্চ লাভ)</option>
+                </select>
+            </div>
+            
+            <!-- RTO Rate % -->
+            <div>
+                <label for="rtoRate" class="block text-sm font-medium text-gray-700 mb-1">৩. RTO রেট অনুমান (%)</label>
+                <select id="rtoRate" class="text-lg">
+                    <option value="10">10% (স্বাস্থ্য পণ্য)</option>
+                    <option value="15" selected>15% (গ্যাজেট/ফ্যাশন)</option>
+                    <option value="20">20% (নতুন বিক্রেতা/নকল)</option>
+                    <option value="25">25% (উচ্চ ঝুঁকি/ফ্যাশন)</option>
+                </select>
+            </div>
+            
+            <!-- Shipping Cost -->
+            <div>
+                <label for="shippingCost" class="block text-sm font-medium text-gray-700 mb-1">৪. শিপিং খরচ (৳ - For/Ret)</label>
+                <input type="number" id="shippingCost" value="80" min="10" class="text-lg">
+            </div>
+
+            <!-- Packaging Cost -->
+            <div>
+                <label for="packagingCost" class="block text-sm font-medium text-gray-700 mb-1">৫. প্যাকেজিং খরচ (৳)</label>
+                <input type="number" id="packagingCost" value="20" min="5" class="text-lg">
+            </div>
+
+            <!-- Target CPA -->
+            <div>
+                <label for="targetCPA" class="block text-sm font-medium text-gray-700 mb-1">৬. টার্গেট অ্যাড খরচ (CPA, ৳)</label>
+                <input type="number" id="targetCPA" value="120" min="50" class="text-lg">
+            </div>
+        </div>
+
+        <button onclick="calculatePrice()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md">
+            বিক্রয় মূল্য গণনা করুন
+        </button>
+
+        <!-- Output Section -->
+        <div id="output" class="mt-8 p-6 bg-gray-50 border border-gray-200 rounded-xl hidden">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">💰 চূড়ান্ত ফলাফল</h2>
+            <div class="space-y-3">
+                <p class="flex justify-between text-base font-semibold text-red-600">
+                    <span>মোট একক খরচ (Total Cost Per Unit)</span>
+                    <span id="totalCost" class="text-xl">৳0.00</span>
+                </p>
+                <p class="flex justify-between text-base font-semibold text-green-700 border-t pt-3">
+                    <span>প্রস্তাবিত বিক্রয় মূল্য (Selling Price)</span>
+                    <span id="sellingPrice" class="text-2xl font-extrabold">৳0.00</span>
+                </p>
+                <p class="flex justify-between text-sm text-gray-600">
+                    <span>নেট লাভ (RTO সহ)</span>
+                    <span id="netProfit">৳0.00</span>
+                </p>
+                <p class="flex justify-between text-sm text-gray-600">
+                    <span>নেট প্রফিট মার্জিন</span>
+                    <span id="profitMargin">0.00%</span>
+                </p>
+            </div>
+            
+            <h3 class="text-lg font-bold text-gray-700 mt-6 mb-2 border-t pt-4">বিস্তারিত খরচ (Breakdown)</h3>
+            <ul class="text-sm text-gray-600 space-y-1">
+                <li class="flex justify-between"><span>+ RTO খরচ (প্রতি ইউনিটে)</span><span id="rtoCostPerUnit">৳0.00</span></li>
+                <li class="flex justify-between"><span>+ মার্কেটিং খরচ (CPA)</span><span id="cpaCost">৳0.00</span></li>
+                <li class="flex justify-between"><span>+ অপারেশনাল খরচ</span><span id="operationalCost">৳0.00</span></li>
+                <li class="flex justify-between"><span>+ ট্রানজাকশন ফি (2.5%)</span><span id="transactionFee">৳0.00</span></li>
+            </ul>
+        </div>
+        
+        <div id="errorMessage" class="hidden mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm text-center">
+            অনুগ্রহ করে পাইকারি মূল্য (Wholesale Price) দিন।
+        </div>
+    </div>
+
+    <script>
+        // স্থির খরচ (Fixed Overhead Cost)
+        const FIXED_OVERHEAD = 15; // ৳15.00 (অন্যান্য স্থির খরচ: বেতন, ইন্টারনেট, ইত্যাদি)
+        const TRANSACTION_FEE_RATE = 0.025; // 2.5%
+
+        function calculatePrice() {
+            // ইনপুট থেকে মান নিন
+            const wholesalePrice = parseFloat(document.getElementById('wholesalePrice').value) || 0;
+            const targetProfitRate = parseFloat(document.getElementById('targetProfit').value) / 100;
+            const rtoRate = parseFloat(document.getElementById('rtoRate').value) / 100;
+            const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+            const packagingCost = parseFloat(document.getElementById('packagingCost').value) || 0;
+            const targetCPA = parseFloat(document.getElementById('targetCPA').value) || 0;
+
+            const outputDiv = document.getElementById('output');
+            const errorMessageDiv = document.getElementById('errorMessage');
+
+            if (wholesalePrice <= 0) {
+                outputDiv.classList.add('hidden');
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+            errorMessageDiv.classList.add('hidden');
+            
+            // --- ১. RTO খরচ হিসাব (Calculate RTO Cost) ---
+            
+            // RTO অর্ডারের জন্য মোট ক্ষতি
+            const totalRTORejectionCost = (shippingCost * 2) + targetCPA + packagingCost;
+            
+            // সফলভাবে বিক্রি হওয়া প্রতি ইউনিটে RTO-এর কারণে হওয়া ক্ষতি যোগ
+            const rtoCostPerUnit = (totalRTORejectionCost * rtoRate) / (1 - rtoRate);
+            
+            // --- ২. বিক্রয় মূল্য বের করার জন্য ভিত্তি খরচ (Base Cost) ---
+            
+            // ট্রানজাকশন ফি এবং টার্গেট প্রফিট ছাড়া সকল খরচ (RTO সহ)
+            const operationalCost = packagingCost + shippingCost + FIXED_OVERHEAD;
+            const baseCostExcludingFee = wholesalePrice + operationalCost + targetCPA + rtoCostPerUnit;
+            
+            // --- ৩. টার্গেট প্রফিট ও ট্রানজাকশন ফি সহ বিক্রয় মূল্য বের করা ---
+            
+            // বিক্রয় মূল্য = (সকল খরচ + কাঙ্ক্ষিত লাভ) / (1 - ট্রানজাকশন ফি রেট)
+            // Selling Price = (Base Cost Excl Fee + Target Profit Amount) / (1 - Transaction Fee Rate)
+            
+            // মনে রাখবেন: Target Selling Price = Total Cost + Profit
+            // Total Cost = Base Cost Excl Fee + Transaction Fee (2.5% on SP)
+            // Profit = Target Profit Rate * Selling Price
+            
+            // 20% লাভের মার্জিন (Target Profit Rate) ধরে মূল্য বের করা
+            // এখানে লাভকে বিক্রয় মূল্যের শতাংশ ধরে জটিল হিসাবটি সহজ করা হয়েছে:
+            const targetMarkupRate = 1 / (1 - targetProfitRate);
+            
+            // এই ফর্মুলাটি লাভ ও ট্রানজাকশন ফি উভয়ই বিক্রয় মূল্যের শতাংশ ধরে গণনার জন্য ব্যবহৃত হয়:
+            // Selling Price = Base Cost Excl Fee / (1 - Target Profit Rate - Transaction Fee Rate)
+            let sellingPrice = baseCostExcludingFee / (1 - targetProfitRate - TRANSACTION_FEE_RATE);
+
+            // মূল্যকে কাছাকাছি ৳৯৯.০০ বা ৳৪৯.০০ এ রাউন্ড করা (যেমন: 1049, 1099)
+            sellingPrice = Math.ceil(sellingPrice / 50) * 50 - 1;
+            
+            // --- ৪. চূড়ান্ত লাভ এবং খরচ হিসাব (Final Calculation) ---
+
+            const finalTransactionFee = sellingPrice * TRANSACTION_FEE_RATE;
+            const finalTotalCost = baseCostExcludingFee + finalTransactionFee;
+            const netProfit = sellingPrice - finalTotalCost;
+            const profitMargin = (netProfit / sellingPrice) * 100;
+
+
+            // --- ৫. আউটপুটে মান দেখানো ---
+            
+            document.getElementById('sellingPrice').textContent = `৳${sellingPrice.toFixed(0)}`;
+            document.getElementById('totalCost').textContent = `৳${finalTotalCost.toFixed(2)}`;
+            document.getElementById('netProfit').textContent = `৳${netProfit.toFixed(2)}`;
+            document.getElementById('profitMargin').textContent = `${profitMargin.toFixed(2)}%`;
+            
+            // বিস্তারিত খরচ (Breakdown)
+            document.getElementById('rtoCostPerUnit').textContent = `৳${rtoCostPerUnit.toFixed(2)}`;
+            document.getElementById('cpaCost').textContent = `৳${targetCPA.toFixed(2)}`;
+            document.getElementById('operationalCost').textContent = `৳${operationalCost.toFixed(2)} (প্যাকেজিং+শিপিং+স্থির)`;
+            document.getElementById('transactionFee').textContent = `৳${finalTransactionFee.toFixed(2)}`;
+            
+            outputDiv.classList.remove('hidden');
+        }
+        
+        // পেজ লোড হলে এবং ইনপুট পরিবর্তন হলে গণনা করা
+        window.onload = function() {
+            // ইনপুট ফিল্ডে ইভেন্ট লিসেনার যোগ করুন
+            document.getElementById('wholesalePrice').addEventListener('input', calculatePrice);
+            document.getElementById('targetProfit').addEventListener('change', calculatePrice);
+            document.getElementById('rtoRate').addEventListener('change', calculatePrice);
+            document.getElementById('shippingCost').addEventListener('input', calculatePrice);
+            document.getElementById('packagingCost').addEventListener('input', calculatePrice);
+            document.getElementById('targetCPA').addEventListener('input', calculatePrice);
+            
+            // প্রথমবার লোড হওয়ার সময় ডিফল্ট মান দিয়ে গণনা করুন যদি পাইকারি মূল্য দেওয়া থাকে
+            if (parseFloat(document.getElementById('wholesalePrice').value) > 0) {
+                calculatePrice();
+            }
+        };
+    </script>
+</body>
+</html>
